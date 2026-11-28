@@ -28,6 +28,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: node tools/render-state.js --check
       - run: |
           export PROYECCION_CHROMIUM="$(command -v google-chrome)"
           export A2UI_CONFORMANCE_MANIFEST_DIR="$RUNNER_TEMP/a2ui-results"

@@ -1,0 +1,7 @@
+id = "proyeccion"
+repository = "https://github.com/AlterMundi/proyeccion"
+install = "npm ci"
+test = "npm test"
+build = "npm run build"
+release = "https://github.com/AlterMundi/proyeccion/releases"
+milestone = "docs/daimon-app-contract-v0.md"

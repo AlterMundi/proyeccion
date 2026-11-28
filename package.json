@@ -14,7 +14,9 @@
     "LICENSE",
     "docs/conformance.md",
     "docs/dual-projection-apps.md",
-    "docs/holodeck-hud.md"
+    "docs/holodeck-hud.md",
+    "docs/daimon-app-contract-v0.md",
+    "docs/dac-v0-manifest.schema.json"
   ],
   "scripts": {
     "dev": "vite --host 127.0.0.1",
