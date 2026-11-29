@@ -6,7 +6,8 @@
     ".": "./src/index.js",
     "./vegachart": "./src/vegachart.js",
     "./mcp": "./src/mcp.js",
-    "./spatial-hud": "./src/spatial-hud.js"
+    "./spatial-hud": "./src/spatial-hud.js",
+    "./dac-web": "./src/dac-web.js"
   },
   "files": [
     "src",
