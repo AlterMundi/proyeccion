@@ -1,6 +1,13 @@
 import {PerspectiveCamera, Scene} from 'three';
 import {basicCatalog, createProyeccion} from './index.js';
 
+function segment(value) {
+  if (typeof value !== 'string' || !value || value === '.' || value === '..') {
+    throw new TypeError('Invalid DAC path selector');
+  }
+  return encodeURIComponent(value);
+}
+
 /** Mount one Basic Catalog surface selected by the authorized web host.
  * The base is a same-origin route backed by the host's existing access check. */
 export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) {
@@ -11,7 +18,7 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
     throw new TypeError('Expected a same-origin DAC app base ending in a slash');
   }
   const revisionEvents = new URL('events?' + new URLSearchParams({ref}), base);
-  const surfaceUrl = new URL('surfaces/' + encodeURIComponent(surface) + '?'
+  const surfaceUrl = new URL('surfaces/' + segment(surface) + '?'
     + new URLSearchParams({ref, catalog: basicCatalog.id}), base);
   const abort = new AbortController();
   const camera = new PerspectiveCamera(42, 1, 0.01, 50);
@@ -46,7 +53,7 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
     return response.json();
   }
 
-  function refresh(force = false) {
+  function refresh() {
     updates = updates.then(async () => {
       if (abort.signal.aborted || !actions) return;
       const previousGeneration = generation;
@@ -65,8 +72,9 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
           throw new TypeError('Unexpected message in a DAC surface snapshot');
         }
       }
-      // Re-read the view even at the same revision after reconnecting or a grant change.
-      if (!force && current?.revision === snapshot.revision) return;
+      // A grant change can alter the surface without changing the resource revision.
+      const messages = JSON.stringify(snapshot.messages);
+      if (current?.revision === snapshot.revision && current.messages === messages) return;
       clear();
       let fault;
       const mounted = createProyeccion({parent: scene, viewport, send, onTransportError(error) {
@@ -78,7 +86,7 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
       if (abort.signal.aborted || projection !== mounted) return;
       if (fault) throw fault;
       if (!mounted.hasSurface(create.surfaceId)) throw new TypeError('The DAC surface could not be mounted');
-      current = {revision: snapshot.revision, id: create.surfaceId};
+      current = {revision: snapshot.revision, id: create.surfaceId, messages};
       draw();
     }).catch(error => {
       if (!abort.signal.aborted) {
@@ -95,18 +103,18 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
     if (!origin || !event || event.surfaceId !== origin.id || !actions?.has(event.name)) return;
     const args = event.context?.args;
     if (!args || typeof args !== 'object' || Array.isArray(args)) return;
-    const url = new URL('actions/' + encodeURIComponent(event.name), base);
     try {
+      const url = new URL('actions/' + segment(event.name), base);
       const result = await read(url, {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({target: ref, expectedRevision: origin.revision,
           idempotencyKey: window.crypto.randomUUID(), args}),
       });
       if (result.ok !== true || typeof result.revision !== 'string') throw new TypeError('Invalid DAC receipt');
-      await refresh(true);
+      await refresh();
     } catch (error) {
       if (abort.signal.aborted) return;
-      if (error.status === 401 || error.status === 403 || error.status === 409) await refresh(true);
+      if (error.status === 401 || error.status === 403 || error.status === 409) await refresh();
       onError(error);
     }
   }
@@ -114,7 +122,7 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
   const observer = new window.ResizeObserver(draw);
   observer.observe(viewport);
   const source = new window.EventSource(revisionEvents);
-  source.addEventListener('open', () => void refresh(true));
+  source.addEventListener('open', () => void refresh());
   source.addEventListener('revision', event => {
     try {
       if (JSON.parse(event.data).ref === ref) void refresh();
@@ -122,7 +130,7 @@ export function mountDacWeb({viewport, base, surface, ref, onError = () => {}}) 
   });
   source.addEventListener('error', () => {
     clear();
-    void refresh(true);
+    void refresh();
   });
   const ready = read(new URL('daimon-app.json', base)).then(async manifest => {
     if (abort.signal.aborted) return;

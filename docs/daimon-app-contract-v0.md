@@ -130,4 +130,6 @@ revision notifications, and maps declared A2UI actions to DAC POSTs with
 the revision of the surface that issued the action. It makes no automatic
 write retries. The host supplies `onError` for its own status display and
 calls `dispose()` on navigation or logout. The mount is viewport-local
-and leaves app admission and authentication to its owner.
+and leaves app admission, authentication and request-origin checks to its
+owner. A changed snapshot replaces the current mounted surface. This adapter
+does not carry an unfinished form across a changed snapshot.
