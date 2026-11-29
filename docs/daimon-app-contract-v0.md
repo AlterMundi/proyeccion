@@ -118,3 +118,18 @@ Its receiver needs the four routes, an authorized installation and a catalog
 that the two intended hosts can share. Qualify that adapter with the same
 HTTP suite before claiming reference-app adoption. Existing Questbook and
 Holodeck writers keep serving their current consumers.
+
+## Basic Catalog web mount
+
+Install the renderer and import `mountDacWeb` from `proyeccion/dac-web`.
+Give it a sized, positioned `viewport`, a same-origin DAC `base` ending in
+a slash, the installed `surface` ID and resource `ref`. The embedding
+host resolves this binding and supplies its existing authenticated route
+to the app. The adapter requests Basic Catalog snapshots, rereads after
+revision notifications, and maps declared A2UI actions to DAC POSTs with
+the revision of the surface that issued the action. It makes no automatic
+write retries. The host supplies `onError` for its own status display and
+calls `dispose()` on navigation or logout. The mount is viewport-local
+and leaves app admission, authentication and request-origin checks to its
+owner. A changed snapshot replaces the current mounted surface. This adapter
+does not carry an unfinished form across a changed snapshot.
