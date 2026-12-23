@@ -1,5 +1,7 @@
 # AGENTS.md
 
+Read [NORTE.md](NORTE.md), this project's map, before planning, reviewing or ruling on work here.
+
 ## What it is
 
 Proyección renders A2UI 1.0 in browser and Three.js hosts.
