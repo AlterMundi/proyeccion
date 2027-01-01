@@ -953,8 +953,8 @@ test('spatial navigation draws room markers and each visitor’s position and be
           surfaceId, value: {
             viewer, selected, revision,
             marks: [
-              {id: 'stair', x: -3, z: 2, kind: 'stair'},
-              {id: 'garden', x: 3, z: -3, kind: 'outside'},
+              {id: 'stair', x: -3, z: 2, kind: 'stair', color: '#5AA9ff'},
+              {id: 'garden', x: 3, z: -3, kind: 'outside', color: 'url(x)'},
             ],
             guide: Boolean(selected), title: 'Salida al jardín', distance: '4 m', direction: Math.PI / 2,
           },
@@ -997,6 +997,8 @@ test('spatial navigation draws room markers and each visitor’s position and be
     assert.ok(a.viewer.x > 0 && a.viewer.y > 0 && a.viewer.heading === 0);
     assert.ok(b.viewer.x < 0 && b.viewer.y < 0 && b.viewer.heading === Math.PI / 2);
     assert.ok(a.stair.x < 0 && a.stair.y < 0);
+    assert.equal(a.stair.color, '5aa9ff');
+    assert.notEqual(a.garden.color, b.garden.color, 'an invalid color keeps the host palette');
     assert.equal(a.garden.scale, 1.35);
     assert.equal(b.garden.scale, 1);
     assert.equal(a.guide.heading, 0);

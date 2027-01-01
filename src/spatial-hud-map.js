@@ -5,6 +5,7 @@ import {hudMeshMaterial, setHudMeshColor} from './spatial-hud-color.js';
 export const mapSize = 0.86;
 const plotSize = mapSize - 0.09;
 const defaultBounds = {minX: -6, maxX: 6, minZ: -6, maxZ: 6};
+const markColor = /^#[\da-f]{6}$/i;
 const markSegments = new Map([['stair', 3], ['outside', 4], ['portal', 6]]);
 
 function tile(width, height, color) {
@@ -75,7 +76,7 @@ export function updateMap(map, props, palette, release) {
     for (const entry of candidates.slice(0, 128)) {
       if (!point(entry) || typeof entry.id !== 'string' || active.has(entry.id)) continue;
       const segments = markSegments.get(entry.kind) ?? 20;
-      const color = selected === entry.id ? palette.focus : palette.pressed;
+      const color = markColor.test(entry.color) ? entry.color : selected === entry.id ? palette.focus : palette.pressed;
       active.add(entry.id);
       let marker = map.marks.get(entry.id);
       if (marker && marker.geometry.parameters.segments !== segments) {
