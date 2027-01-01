@@ -311,7 +311,9 @@ context alongside the applicable revision.
 For a room map, send `HudMap.marks` as an array of up to 128 entries with a
 stable string `id` and numeric room coordinates `x` and `z`. Ordinary doors,
 stairs (`stair`), portals (`portal`) and exits (`outside`) have distinct
-markers. A visitor-specific `selected` ID highlights one marker. Set
+markers. An optional mark `color` (`#rrggbb`) tells groups apart, such as the
+two sides of a match; other values use the host palette. A visitor-specific
+`selected` ID highlights one marker, which keeps its own color if it has one. Set
 `viewer` to the visitor's own `{x, z, heading}` or null before a pose is
 known. Heading is in radians clockwise from map north (negative Z). The
 optional `bounds` is `{minX, maxX, minZ, maxZ}`, defaulting to a 12-unit
